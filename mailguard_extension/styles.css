@@ -1,0 +1,96 @@
+#mailguard-scan-button {
+    background: #102b46;
+    color: #ffffff;
+    border: 1px solid #27c9f5;
+    border-radius: 9px;
+    padding: 11px 18px;
+    margin: 10px;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+    box-shadow: 0 4px 16px rgba(39, 201, 245, 0.12);
+}
+
+#mailguard-scan-button:hover {
+    background: #16436b;
+    box-shadow: 0 4px 20px rgba(39, 201, 245, 0.25);
+}
+
+#mailguard-scan-button:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+.mailguard-panel {
+    position: fixed;
+    top: 90px;
+    right: 24px;
+    width: min(390px, calc(100vw - 48px));
+    max-height: 75vh;
+    overflow-y: auto;
+    z-index: 999999;
+    box-sizing: border-box;
+    padding: 24px;
+    border-radius: 16px;
+    background: #0b1728;
+    color: #e8f1ff;
+    border: 1px solid #1f4567;
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.mailguard-panel h2 {
+    color: #51d9ff;
+    font-size: 20px;
+    margin: 0 32px 20px 0;
+}
+
+.mailguard-panel h3 {
+    color: #51d9ff;
+    margin-top: 22px;
+}
+
+.mailguard-panel p {
+    overflow-wrap: anywhere;
+}
+
+.mailguard-panel strong {
+    color: #8fdfff;
+}
+
+.mailguard-close {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    border: none;
+    background: transparent;
+    color: #ffffff;
+    font-size: 26px;
+    cursor: pointer;
+}
+
+.mailguard-link-card {
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px solid #24445f;
+    border-radius: 10px;
+    background: #102238;
+}
+
+.mailguard-url {
+    color: #8fdfff;
+    font-size: 12px;
+    word-break: break-all;
+}
+
+.mailguard-panel.danger {
+    border-color: #ff647c;
+}
+
+.mailguard-panel.warning {
+    border-color: #ffc857;
+}

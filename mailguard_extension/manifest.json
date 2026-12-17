@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "MailGuard - Gmail Phishing Detector",
+  "version": "1.0.0",
+  "description": "Analyze Gmail messages and links for potential phishing threats using machine learning.",
+  "permissions": [],
+  "host_permissions": [
+    "http://127.0.0.1:5000/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://mail.google.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "styles.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "MailGuard Security Scanner",
+    "default_popup": "popup.html"
+  }
+}

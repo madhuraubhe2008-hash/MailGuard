@@ -1,0 +1,2225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MailGuard | Threat Analysis Studio</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #070b16;
+            --sidebar: #0b1221;
+            --panel: #101a2d;
+            --panel-light: #14223a;
+            --input: #091222;
+            --border: #273957;
+            --blue: #4385ff;
+            --blue-light: #78aaff;
+            --cyan: #43e4d0;
+            --green: #44d9a2;
+            --yellow: #ffd166;
+            --red: #ff657d;
+            --text: #f1f5ff;
+            --muted: #a1b0c8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background:
+                radial-gradient(ellipse at 75% 0%, #15305a25, transparent 45%),
+                var(--bg);
+            color: var(--text);
+            font-family: "DM Sans", sans-serif;
+            font-size: 15px;
+            min-height: 100vh;
+        }
+
+        button, input, textarea, select {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .app {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 265px minmax(0, 1fr);
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            min-height: 100vh;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            display: flex;
+            flex-direction: column;
+            padding: 27px 19px;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 0 7px 27px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand-icon {
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            border-radius: 14px;
+            background: linear-gradient(145deg, #1e3e72, #11233e);
+            border: 1px solid #4269a4;
+            color: var(--cyan);
+            font-size: 28px;
+        }
+
+        .brand-name {
+            font-family: "Space Grotesk", sans-serif;
+            font-size: 25px;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+
+        .brand-name span {
+            color: var(--blue-light);
+        }
+
+        .brand-subtitle {
+            margin-top: 4px;
+            color: #91a7c9;
+            font-size: 10px;
+            letter-spacing: 1.8px;
+        }
+
+        .nav-label {
+            margin: 30px 10px 13px;
+            color: #8294b1;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .nav-list {
+            display: grid;
+            gap: 8px;
+        }
+
+        .nav-item {
+            width: 100%;
+            min-height: 49px;
+            padding: 0 13px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            background: transparent;
+            color: #b0bfd5;
+            text-align: left;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .nav-item:hover {
+            background: #142039;
+            color: white;
+        }
+
+        .nav-item.active {
+            background: linear-gradient(100deg, #1b355a, #14243d);
+            border-color: #355b92;
+            color: white;
+            box-shadow: inset 3px 0 var(--blue);
+        }
+
+        .nav-icon {
+            width: 25px;
+            text-align: center;
+            font-size: 21px;
+            color: var(--blue-light);
+        }
+
+        .nav-dot {
+            margin-left: auto;
+            color: var(--cyan);
+            font-size: 10px;
+        }
+
+        .sidebar-spacer {
+            flex: 1;
+        }
+
+        .security-box {
+            padding: 18px;
+            border: 1px solid #304768;
+            border-radius: 13px;
+            background: linear-gradient(145deg, #142640, #0d1728);
+        }
+
+        .security-box-icon {
+            margin-bottom: 12px;
+            color: var(--cyan);
+            font-size: 27px;
+        }
+
+        .security-box h3 {
+            margin-bottom: 9px;
+            font-family: "Space Grotesk", sans-serif;
+            font-size: 16px;
+        }
+
+        .security-box p {
+            color: #a6b7d1;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .sidebar-footer {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            margin-top: 19px;
+            padding: 17px 4px 0;
+            border-top: 1px solid var(--border);
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: #1a2d4a;
+            border: 1px solid #42638f;
+            color: #d5e5ff;
+            font-weight: 700;
+        }
+
+        .user-name {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .user-role {
+            margin-top: 4px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        /* MAIN CONTENT */
+
+        .main {
+            min-width: 0;
+        }
+
+        .topbar {
+            min-height: 76px;
+            padding: 0 35px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            border-bottom: 1px solid var(--border);
+            background: #0b1221e8;
+        }
+
+        .breadcrumb {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .breadcrumb strong {
+            color: white;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .system-status {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: #c6d4e8;
+            font-size: 12px;
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 12px #44d9a266;
+        }
+
+        .model-badge {
+            padding: 10px 13px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #101c30;
+            color: #b6c9e8;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.6px;
+        }
+
+        .content {
+            width: 100%;
+            max-width: 1650px;
+            margin: auto;
+            padding: 38px 35px 30px;
+        }
+
+        /* HERO */
+
+        .hero {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 25px;
+            margin-bottom: 34px;
+        }
+
+        .eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            color: var(--cyan);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .eyebrow::before {
+            width: 25px;
+            height: 2px;
+            background: var(--cyan);
+            content: "";
+        }
+
+        .hero h1 {
+            font-family: "Space Grotesk", sans-serif;
+            font-size: clamp(37px, 3.4vw, 50px);
+            font-weight: 700;
+            line-height: 1.15;
+            letter-spacing: -1.8px;
+        }
+
+        .hero h1 span {
+            color: var(--blue-light);
+        }
+
+        .hero-description {
+            max-width: 690px;
+            margin-top: 16px;
+            color: #a6b7d0;
+            font-size: 15px;
+            line-height: 1.9;
+        }
+
+        .hero-status {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            flex-shrink: 0;
+            padding: 15px 17px;
+            border: 1px solid #285453;
+            border-radius: 11px;
+            background: #102526;
+            color: #a9eee3;
+            font-size: 13px;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .section-heading h2 {
+            font-family: "Space Grotesk", sans-serif;
+            font-size: 22px;
+            letter-spacing: -0.5px;
+        }
+
+        .section-heading p {
+            margin-top: 7px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .section-tag {
+            padding: 7px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: #b9cce8;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        /* GRID AND PANELS */
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.85fr);
+            align-items: start;
+            gap: 23px;
+        }
+
+        .left-column,
+        .right-column {
+            display: grid;
+            gap: 23px;
+            min-width: 0;
+        }
+
+        .panel {
+            min-width: 0;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            background: linear-gradient(150deg, #121e32, #0e1728);
+            box-shadow: 0 15px 45px #00000016;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 23px 25px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-header h2 {
+            font-family: "Space Grotesk", sans-serif;
+            font-size: 19px;
+            letter-spacing: -0.5px;
+        }
+
+        .panel-header p {
+            margin-top: 7px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .panel-body,
+        .result-body {
+            padding: 25px;
+        }
+
+        /* FORM ELEMENTS */
+
+        .field-label {
+            display: block;
+            margin-bottom: 11px;
+            color: #e1eaff;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .field-control {
+            display: block;
+            width: 100%;
+            min-height: 52px;
+            padding: 13px 15px;
+            outline: none;
+            border: 1px solid #304360;
+            border-radius: 9px;
+            background: var(--input);
+            color: white;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .field-control:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px #4385ff1a;
+        }
+
+        .field-control option {
+            background: #101a2d;
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .field-hint {
+            margin-top: 9px;
+            color: #9aaac2;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .input-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 13px;
+        }
+
+        .input-heading .field-label {
+            margin: 0;
+        }
+
+        .input-heading > span {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        /* INPUT TABS */
+
+        .input-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 9px;
+            margin-bottom: 22px;
+        }
+
+        .input-tab {
+            min-height: 92px;
+            padding: 12px 7px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border: 1px solid #2b3d59;
+            border-radius: 10px;
+            background: #0b1424;
+            color: #adbed6;
+            font-size: 12px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .input-tab:hover {
+            border-color: #517cb7;
+            background: #14233a;
+            color: white;
+        }
+
+        .input-tab.active {
+            border-color: #568dff;
+            background: linear-gradient(150deg, #1d3c66, #142845);
+            color: white;
+            box-shadow: inset 0 0 0 1px #4385ff30;
+        }
+
+        .tab-icon {
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            border-radius: 9px;
+            background: #192b46;
+            color: var(--blue-light);
+            font-size: 20px;
+        }
+
+        .input-tab.active .tab-icon {
+            background: #2a4e7e;
+            color: var(--cyan);
+        }
+
+        .input-panel {
+            display: none;
+        }
+
+        .input-panel.active {
+            display: block;
+            animation: fadein 0.2s ease;
+        }
+
+        @keyframes fadein {
+            from {
+                opacity: 0;
+                transform: translateY(4px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* TEXT EDITOR */
+
+        .editor-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .editor-top label {
+            color: #e0e9f9;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .character-count {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        textarea.field-control {
+            min-height: 250px;
+            resize: vertical;
+            line-height: 1.85;
+            font-size: 14px;
+        }
+
+        textarea.field-control::placeholder,
+        input.field-control::placeholder {
+            color: #7789a5;
+        }
+
+        /* UPLOAD */
+
+        .dropzone {
+            min-height: 245px;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 1px dashed #42618b;
+            border-radius: 12px;
+            background:
+                radial-gradient(ellipse at center, #19325445, transparent 70%),
+                #0a1424;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .dropzone:hover,
+        .dropzone.dragover {
+            border-color: var(--cyan);
+            background-color: #10212d;
+        }
+
+        .upload-icon {
+            width: 61px;
+            height: 61px;
+            margin-bottom: 18px;
+            display: grid;
+            place-items: center;
+            border: 1px solid #3a5e8b;
+            border-radius: 16px;
+            background: #1a2e4b;
+            color: var(--cyan);
+            font-size: 28px;
+        }
+
+        .dropzone h3 {
+            margin-bottom: 9px;
+            font-family: "Space Grotesk", sans-serif;
+            font-size: 18px;
+        }
+
+        .dropzone h3 span {
+            color: var(--blue-light);
+        }
+
+        .dropzone p {
+            max-width: 390px;
+            color: #9aabc4;
+            font-size: 12px;
+            line-height: 1.9;
+        }
+
+        .format-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 18px;
+        }
+
+        .format-badge {
+            padding: 6px 9px;
+            border: 1px solid #344a68;
+            border-radius: 5px;
+            background: #111f33;
+            color: #bfd0e9;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-preview {
+            display: none;
+            align-items: center;
+            gap: 12px;
+            margin-top: 14px;
+            padding: 14px;
+            border: 1px solid #344b6b;
+            border-radius: 10px;
+            background: #0b1525;
+        }
+
+        .file-preview.visible {
+            display: flex;
+        }
+
+        .file-badge {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            border-radius: 9px;
+            background: #1a2d49;
+            color: var(--cyan);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .file-details {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .file-name {
+            overflow: hidden;
+            color: white;
+            font-size: 13px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .file-size {
+            margin-top: 5px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .remove-file {
+            padding: 4px 8px;
+            border: 0;
+            background: transparent;
+            color: var(--red);
+            font-size: 24px;
+        }
+
+        /* SUBMIT */
+
+        .analyze-button {
+            width: 100%;
+            min-height: 57px;
+            margin-top: 23px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            border: 1px solid #74a2ff;
+            border-radius: 10px;
+            background: linear-gradient(100deg, #3679f5, #4c88ff);
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            box-shadow: 0 8px 25px #3679f528;
+            transition: 0.2s;
+        }
+
+        .analyze-button:hover {
+            filter: brightness(1.1);
+            transform: translateY(-2px);
+        }
+
+        .analyze-button:disabled {
+            opacity: 0.7;
+            cursor: wait;
+            transform: none;
+        }
+
+        .privacy-note {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 16px;
+            color: #9aaac2;
+            font-size: 11px;
+            line-height: 1.8;
+            text-align: center;
+        }
+
+        .privacy-note span {
+            color: var(--cyan);
+        }
+
+        /* RESULTS */
+
+        .result-panel {
+            position: relative;
+        }
+
+        .result-panel::before {
+            position: absolute;
+            inset: 0 auto 0 0;
+            width: 3px;
+            background: var(--blue);
+            content: "";
+        }
+
+        .result-panel.high::before {
+            background: var(--red);
+        }
+
+        .result-panel.medium::before {
+            background: var(--yellow);
+        }
+
+        .result-panel.low::before {
+            background: var(--green);
+        }
+
+        .result-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            margin-bottom: 15px;
+            padding: 7px 10px;
+            border: 1px solid #344a68;
+            border-radius: 6px;
+            background: #111f33;
+            color: #c0d2ec;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.1px;
+            text-transform: uppercase;
+        }
+
+        .result-title {
+            margin-bottom: 23px;
+            font-family: "Space Grotesk", sans-serif;
+            font-size: 23px;
+        }
+
+        .empty-result {
+            padding: 19px 0 25px;
+            text-align: center;
+        }
+
+        .shield-illustration {
+            width: 105px;
+            height: 105px;
+            margin: 0 auto 22px;
+            display: grid;
+            place-items: center;
+            border: 1px solid #345a87;
+            border-radius: 29px;
+            background: radial-gradient(circle, #1c4674, #12223b 75%);
+            color: var(--cyan);
+            font-size: 49px;
+            box-shadow: 0 0 40px #4385ff13;
+        }
+
+        .empty-result h3 {
+            margin-bottom: 11px;
+            font-family: "Space Grotesk", sans-serif;
+            font-size: 19px;
+        }
+
+        .empty-result p {
+            max-width: 330px;
+            margin: 0 auto;
+            color: #9eafc7;
+            font-size: 13px;
+            line-height: 1.9;
+        }
+
+        .result-summary {
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+            margin-bottom: 26px;
+        }
+
+        .result-symbol {
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            border: 1px solid #34527b;
+            border-radius: 12px;
+            background: #182a44;
+            color: var(--blue-light);
+            font-size: 23px;
+        }
+
+        .result-summary h3 {
+            margin-bottom: 8px;
+            font-family: "Space Grotesk", sans-serif;
+            font-size: 18px;
+            overflow-wrap: anywhere;
+        }
+
+        .result-summary p {
+            color: #adbed4;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .risk-high {
+            color: var(--red);
+        }
+
+        .risk-medium {
+            color: var(--yellow);
+        }
+
+        .risk-low {
+            color: var(--green);
+        }
+
+        .probability-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .probability-header span:first-child {
+            color: #b5c5da;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .probability-value {
+            color: white;
+            font-family: "Space Grotesk", sans-serif;
+            font-size: 25px;
+            font-weight: 700;
+        }
+
+        .progress-track {
+            height: 9px;
+            overflow: hidden;
+            border-radius: 20px;
+            background: #2a3a51;
+        }
+
+        .progress-fill {
+            width: 0;
+            height: 100%;
+            border-radius: 20px;
+            background: linear-gradient(90deg, var(--blue), var(--cyan));
+            transition: width 0.8s ease;
+        }
+
+        .divider {
+            height: 1px;
+            margin: 25px 0;
+            background: var(--border);
+        }
+
+        .recommendation-title {
+            margin-bottom: 13px;
+            font-family: "Space Grotesk", sans-serif;
+            font-size: 16px;
+        }
+
+        .recommendation {
+            padding: 16px;
+            border: 1px solid #2c405e;
+            border-radius: 10px;
+            background: #0b1525;
+            color: #c2d0e3;
+            font-size: 13px;
+            line-height: 1.9;
+            overflow-wrap: anywhere;
+        }
+
+        .result-disclaimer {
+            margin-top: 17px;
+            color: #879ab5;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        /* CHECKLIST */
+
+        .checklist {
+            display: grid;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+            padding: 18px 22px;
+            border-bottom: 1px solid #263650;
+        }
+
+        .checklist-item:last-child {
+            border-bottom: 0;
+        }
+
+        .check-icon {
+            width: 32px;
+            height: 32px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            border: 1px solid #315447;
+            border-radius: 9px;
+            background: #122b27;
+            color: var(--green);
+            font-size: 15px;
+        }
+
+        .checklist-item h3 {
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+
+        .checklist-item p {
+            color: #a1b1c9;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .error-message {
+            margin-bottom: 20px;
+            padding: 14px 16px;
+            border: 1px solid #733b4b;
+            border-radius: 9px;
+            background: #2a1621;
+            color: #ffb1bf;
+            font-size: 13px;
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+        }
+
+        /* FOOTER */
+
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 32px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            color: #8496b0;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        .footer strong {
+            color: #c5d4e9;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1250px) {
+            .app {
+                grid-template-columns: 235px minmax(0, 1fr);
+            }
+
+            .content {
+                padding: 30px 25px;
+            }
+
+            .topbar {
+                padding: 0 25px;
+            }
+
+            .analysis-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .right-column {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                align-items: start;
+            }
+        }
+
+        @media (max-width: 800px) {
+            .app {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: static;
+                height: auto;
+                min-height: 0;
+                padding: 17px;
+                border-right: 0;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .brand {
+                padding-bottom: 12px;
+                border-bottom: 0;
+            }
+
+            .nav-label,
+            .sidebar-spacer,
+            .security-box,
+            .sidebar-footer {
+                display: none;
+            }
+
+            .nav-list {
+                display: flex;
+                overflow-x: auto;
+                gap: 7px;
+                padding-top: 12px;
+            }
+
+            .nav-item {
+                width: auto;
+                flex-shrink: 0;
+                min-height: 43px;
+                padding: 0 12px;
+                font-size: 12px;
+            }
+
+            .topbar {
+                min-height: 62px;
+                padding: 0 18px;
+            }
+
+            .model-badge {
+                display: none;
+            }
+
+            .content {
+                padding: 27px 17px;
+            }
+
+            .hero {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .hero h1 {
+                font-size: 38px;
+            }
+
+            .hero-description {
+                font-size: 14px;
+            }
+
+            .hero-status {
+                padding: 12px 14px;
+            }
+
+            .right-column {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .content {
+                padding: 23px 12px;
+            }
+
+            .hero h1 {
+                font-size: 33px;
+            }
+
+            .input-tabs {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .input-tab {
+                min-height: 80px;
+            }
+
+            .panel-header,
+            .panel-body,
+            .result-body {
+                padding: 18px;
+            }
+
+            .panel-header h2 {
+                font-size: 17px;
+            }
+
+            textarea.field-control {
+                min-height: 210px;
+            }
+
+            .section-heading h2 {
+                font-size: 19px;
+            }
+
+            .footer {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <a href="/" class="brand">
+            <div class="brand-icon">⬡</div>
+            <div>
+                <div class="brand-name">Mail<span>Guard</span></div>
+                <div class="brand-subtitle">SECURITY INTELLIGENCE</div>
+            </div>
+        </a>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <nav class="nav-list">
+            <button type="button" class="nav-item" id="navDashboard">
+                <span class="nav-icon">▣</span>
+                Overview
+            </button>
+
+            <button type="button" class="nav-item active" id="navEmail">
+                <span class="nav-icon">✉</span>
+                Email Scanner
+                <span class="nav-dot">●</span>
+            </button>
+
+            <button type="button" class="nav-item" id="navURL">
+                <span class="nav-icon">↗</span>
+                URL Scanner
+            </button>
+        </nav>
+
+        <div class="nav-label">SECURITY CENTER</div>
+
+        <nav class="nav-list">
+            <button type="button" class="nav-item" id="navGuidelines">
+                <span class="nav-icon">◇</span>
+                Security Guidelines
+            </button>
+        </nav>
+
+        <div class="sidebar-spacer"></div>
+
+        <div class="security-box">
+            <div class="security-box-icon">⬡</div>
+            <h3>Stay ahead of threats</h3>
+            <p>
+                Inspect suspicious emails and links before trusting them.
+                Always verify important requests independently.
+            </p>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="avatar">MG</div>
+            <div>
+                <div class="user-name">MailGuard Analyst</div>
+                <div class="user-role">Security workspace</div>
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+
+        <header class="topbar">
+            <div class="breadcrumb">
+                Security Center &nbsp;/&nbsp;
+                <strong id="breadcrumbTitle">Email Scanner</strong>
+            </div>
+
+            <div class="topbar-right">
+                <div class="system-status">
+                    <span class="status-dot"></span>
+                    Interface ready
+                </div>
+                <div class="model-badge">RANDOM FOREST · ML</div>
+            </div>
+        </header>
+
+        <div class="content">
+
+            <!-- HERO -->
+            <section class="hero">
+                <div>
+                    <div class="eyebrow">CYBER THREAT MITIGATION SYSTEM</div>
+
+                    <h1>
+                        Threat Analysis<br>
+                        <span>Studio</span>
+                    </h1>
+
+                    <p class="hero-description">
+                        Analyze suspicious messages, inspect email documents,
+                        and detect potentially dangerous URLs in one dedicated
+                        security workspace.
+                    </p>
+                </div>
+
+                <div class="hero-status">
+                    <span class="status-dot"></span>
+                    Analysis workspace ready
+                </div>
+            </section>
+
+            <section class="section-heading">
+                <div>
+                    <h2 id="workspaceTitle">Email Threat Analysis</h2>
+                    <p id="workspaceDescription">
+                        Select an input method and submit suspicious content
+                        for machine-learning analysis.
+                    </p>
+                </div>
+                <span class="section-tag">ANALYSIS CONSOLE</span>
+            </section>
+
+            <!-- ANALYSIS GRID -->
+            <section class="analysis-grid">
+
+                <div class="left-column">
+
+                    <!-- INPUT FORM -->
+                    <section class="panel" id="analyzerPanel">
+
+                        <div class="panel-header">
+                            <div>
+                                <h2>Analysis Input</h2>
+                                <p>
+                                    Provide the email content, document,
+                                    screenshot, or URL you want MailGuard
+                                    to inspect.
+                                </p>
+                            </div>
+                            <span class="section-tag">INPUT</span>
+                        </div>
+
+                        <div class="panel-body">
+
+                            {% if error %}
+                            <div class="error-message" role="alert">
+                                {{ error }}
+                            </div>
+                            {% endif %}
+
+                            <form id="analysisForm"
+                                  action="/"
+                                  method="POST"
+                                  enctype="multipart/form-data">
+
+                                <!-- ANALYSIS TYPE -->
+                                <div class="form-group">
+                                    <label for="analysis_type" class="field-label">
+                                        Select analysis module
+                                    </label>
+
+                                    <select name="analysis_type"
+                                            id="analysis_type"
+                                            class="field-control">
+
+                                        <option value="email"
+                                            {% if analysis_type != 'url' %}selected{% endif %}>
+                                            Email Threat Detection
+                                        </option>
+
+                                        <option value="url"
+                                            {% if analysis_type == 'url' %}selected{% endif %}>
+                                            URL Phishing Detection
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <!-- EMAIL SECTION -->
+                                <div id="emailSection">
+
+                                    <div class="input-heading">
+                                        <label class="field-label">
+                                            Choose your input method
+                                        </label>
+                                        <span>4 supported formats</span>
+                                    </div>
+
+                                    <div class="input-tabs">
+                                        <button type="button"
+                                                class="input-tab active"
+                                                data-mode="text">
+                                            <span class="tab-icon">✉</span>
+                                            Paste Email
+                                        </button>
+
+                                        <button type="button"
+                                                class="input-tab"
+                                                data-mode="pdf">
+                                            <span class="tab-icon">▤</span>
+                                            PDF File
+                                        </button>
+
+                                        <button type="button"
+                                                class="input-tab"
+                                                data-mode="word">
+                                            <span class="tab-icon">▧</span>
+                                            Word File
+                                        </button>
+
+                                        <button type="button"
+                                                class="input-tab"
+                                                data-mode="image">
+                                            <span class="tab-icon">▧</span>
+                                            Screenshot
+                                        </button>
+                                    </div>
+
+                                    <!-- PASTE EMAIL -->
+                                    <div class="input-panel active" id="textPanel">
+                                        <div class="editor-top">
+                                            <label for="email_text">
+                                                Email message content
+                                            </label>
+                                            <span class="character-count" id="characterCount">
+                                                0 characters
+                                            </span>
+                                        </div>
+
+                                        <textarea name="email_text"
+                                                  id="email_text"
+                                                  class="field-control"
+                                                  placeholder="Paste the suspicious email here...
+
+Include the subject, sender information, and message body when available.">{{ email_text or '' }}</textarea>
+
+                                        <p class="field-hint">
+                                            Tip: Include the complete message
+                                            for more informative analysis.
+                                        </p>
+                                    </div>
+
+                                    <!-- PDF UPLOAD -->
+                                    <div class="input-panel" id="pdfPanel">
+                                        <label for="email_file" class="dropzone" id="dropzone">
+                                            <div class="upload-icon">▤</div>
+                                            <h3>Drop your PDF <span>here</span></h3>
+                                            <p>
+                                                Upload a PDF containing the suspicious
+                                                email or message, or click here to
+                                                browse your files.
+                                            </p>
+                                            <div class="format-list">
+                                                <span class="format-badge">PDF</span>
+                                                <span class="format-badge">MAX 10 MB</span>
+                                            </div>
+                                        </label>
+                                    </div>
+
+                                    <!-- WORD UPLOAD -->
+                                    <div class="input-panel" id="wordPanel">
+                                        <label for="email_file" class="dropzone" id="wordDropzone">
+                                            <div class="upload-icon">▧</div>
+                                            <h3>Upload Word <span>document</span></h3>
+                                            <p>
+                                                Select a Word document containing
+                                                the email you want to inspect.
+                                            </p>
+                                            <div class="format-list">
+                                                <span class="format-badge">DOCX</span>
+                                                <span class="format-badge">DOC</span>
+                                                <span class="format-badge">MAX 10 MB</span>
+                                            </div>
+                                        </label>
+                                    </div>
+
+                                    <!-- SCREENSHOT UPLOAD -->
+                                    <div class="input-panel" id="imagePanel">
+                                        <label for="email_file" class="dropzone" id="imageDropzone">
+                                            <div class="upload-icon">▧</div>
+                                            <h3>Upload <span>screenshot</span></h3>
+                                            <p>
+                                                Select a screenshot of the suspicious
+                                                email. The backend needs OCR to
+                                                extract readable text.
+                                            </p>
+                                            <div class="format-list">
+                                                <span class="format-badge">PNG</span>
+                                                <span class="format-badge">JPG</span>
+                                                <span class="format-badge">WEBP</span>
+                                            </div>
+                                        </label>
+                                    </div>
+
+                                    <!-- SINGLE FILE INPUT -->
+                                    <input type="file"
+                                           name="email_file"
+                                           id="email_file"
+                                           class="file-input"
+                                           accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp"
+                                           aria-label="Choose an email document or screenshot">
+
+                                    <!-- FILE PREVIEW -->
+                                    <div class="file-preview" id="filePreview">
+                                        <div class="file-badge" id="fileBadge">FILE</div>
+
+                                        <div class="file-details">
+                                            <div class="file-name" id="fileName"></div>
+                                            <div class="file-size" id="fileSize"></div>
+                                        </div>
+
+                                        <button type="button"
+                                                class="remove-file"
+                                                id="removeFile"
+                                                aria-label="Remove selected file">
+                                            ×
+                                        </button>
+                                    </div>
+
+                                    <p class="field-hint"
+                                       id="uploadHint"
+                                       style="display:none;">
+                                        The backend must extract text from the
+                                        selected file before the email model
+                                        can analyze it.
+                                    </p>
+
+                                </div>
+
+                                <!-- URL SECTION -->
+                                <div id="urlSection" style="display:none;">
+                                    <div class="form-group">
+                                        <label for="url_text" class="field-label">
+                                            Website URL
+                                        </label>
+
+                                        <input type="text"
+                                               name="url_text"
+                                               id="url_text"
+                                               class="field-control"
+                                               placeholder="https://example.com"
+                                               value="{{ url_text or '' }}"
+                                               autocomplete="url">
+
+                                        <p class="field-hint">
+                                            MailGuard evaluates URL features using
+                                            your trained URL model. It does not
+                                            need to visit the submitted website.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <!-- SUBMIT -->
+                                <button type="submit"
+                                        class="analyze-button"
+                                        id="submitButton">
+                                    <span id="submitIcon">⌕</span>
+                                    <span id="submitText">Analyze Email</span>
+                                    <span>→</span>
+                                </button>
+
+                                <div class="privacy-note">
+                                    <span>◇</span>
+                                    Do not upload passwords or confidential
+                                    personal information.
+                                </div>
+
+                            </form>
+                            <form
+    method="POST"
+    action="/"
+    enctype="multipart/form-data"
+    id="analysisForm"
+>
+    <!-- Select email analysis -->
+    <input
+        type="hidden"
+        name="analysis_type"
+        value="email"
+    >
+
+    <!-- Tell Flask a file is being uploaded -->
+    <input
+        type="hidden"
+        name="input_method"
+        id="input_method"
+        value="upload"
+    >
+
+    <!-- File upload -->
+    <input
+        type="file"
+        name="email_file"
+        id="email_file"
+        accept=".pdf,.docx,.png,.jpg,.jpeg,.webp"
+    >
+
+    <button type="submit">
+        Analyze Threat
+    </button>
+</form>
+                        </div>
+                    </section>
+
+                    <!-- GUIDELINES -->
+                    <section class="panel" id="guidelinesPanel">
+                        <div class="panel-header">
+                            <div>
+                                <h2>Security recommendations</h2>
+                                <p>
+                                    Good practices when handling suspicious
+                                    emails and links.
+                                </p>
+                            </div>
+                            <span class="section-tag">GUIDE</span>
+                        </div>
+
+                        <div class="checklist">
+                            <div class="checklist-item">
+                                <div class="check-icon">✓</div>
+                                <div>
+                                    <h3>Verify the sender</h3>
+                                    <p>
+                                        Check the sender address and confirm
+                                        unexpected requests independently.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="checklist-item">
+                                <div class="check-icon">✓</div>
+                                <div>
+                                    <h3>Avoid suspicious links</h3>
+                                    <p>
+                                        Do not click unexpected links or provide
+                                        credentials on unverified websites.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="checklist-item">
+                                <div class="check-icon">✓</div>
+                                <div>
+                                    <h3>Review predictions carefully</h3>
+                                    <p>
+                                        Machine-learning models can make mistakes.
+                                        Verify important findings before taking action.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                </div>
+
+                <!-- RIGHT COLUMN -->
+                <div class="right-column">
+
+                    <!-- RESULT PANEL -->
+                    {% if result is defined and result %}
+
+                    <section class="panel result-panel
+                        {% if risk_level == 'High' %}high
+                        {% elif risk_level == 'Medium' %}medium
+                        {% else %}low{% endif %}"
+                        id="resultPanel">
+
+                        <div class="panel-header">
+                            <div>
+                                <h2>Threat Assessment</h2>
+                                <p>Machine-learning analysis result</p>
+                            </div>
+                            <span class="section-tag">REPORT</span>
+                        </div>
+
+                        <div class="result-body">
+                            <span class="result-kicker">
+                                {{ analysis_type or 'Email' }} Analysis
+                            </span>
+
+                            <h2 class="result-title">Analysis complete</h2>
+
+                            <div class="result-summary">
+                                <div class="result-symbol">
+                                    {% if risk_level == 'High' %}
+                                        !
+                                    {% elif risk_level == 'Medium' %}
+                                        ◈
+                                    {% else %}
+                                        ✓
+                                    {% endif %}
+                                </div>
+
+                                <div>
+                                    <h3>{{ result }}</h3>
+                                    <p>
+                                        Risk level:
+                                        <strong class="
+                                            {% if risk_level == 'High' %}risk-high
+                                            {% elif risk_level == 'Medium' %}risk-medium
+                                            {% else %}risk-low{% endif %}">
+                                            {{ risk_level or 'Not specified' }}
+                                        </strong>
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="probability-header">
+                                <span>
+                                    {{ probability_label or 'Prediction probability' }}
+                                </span>
+                                <span class="probability-value">
+                                    {{ prediction_probability }}%
+                                </span>
+                            </div>
+
+                            <div class="progress-track">
+                                <div id="resultProgress"
+                                     class="progress-fill"
+                                     data-probability="{{ prediction_probability }}">
+                                </div>
+                            </div>
+
+                            <div class="divider"></div>
+
+                            <h3 class="recommendation-title">
+                                Recommended security action
+                            </h3>
+
+                            <div class="recommendation">
+                                {{ recommendation or 'Review the result and independently verify suspicious content.' }}
+                            </div>
+
+                            <p class="result-disclaimer">
+                                This is a model prediction, not a guarantee.
+                                Verify suspicious content before trusting it.
+                            </p>
+                        </div>
+                    </section>
+
+                    {% else %}
+
+                    <section class="panel result-panel" id="resultPanel">
+                        <div class="panel-header">
+                            <div>
+                                <h2>Threat Assessment</h2>
+                                <p>Your analysis results will appear here.</p>
+                            </div>
+                            <span class="section-tag">READY</span>
+                        </div>
+
+                        <div class="result-body">
+                            <span class="result-kicker">Awaiting Input</span>
+
+                            <div class="empty-result">
+                                <div class="shield-illustration">⬡</div>
+                                <h3>Ready to inspect</h3>
+                                <p>
+                                    Submit an email, PDF, Word document,
+                                    screenshot, or URL to view its classification
+                                    and risk assessment.
+                                </p>
+                            </div>
+
+                            <div class="divider"></div>
+
+                            <h3 class="recommendation-title">
+                                Security recommendation
+                            </h3>
+
+                            <div class="recommendation">
+                                Always verify the sender of an unexpected
+                                message. Never enter credentials on an
+                                unverified website.
+                            </div>
+                        </div>
+                    </section>
+
+                    {% endif %}
+
+                    <!-- CAPABILITIES -->
+                    <section class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h2>Detection capabilities</h2>
+                                <p>Supported analysis workflows</p>
+                            </div>
+                            <span class="section-tag">TOOLS</span>
+                        </div>
+
+                        <div class="checklist">
+                            <div class="checklist-item">
+                                <div class="check-icon">@</div>
+                                <div>
+                                    <h3>Email classification</h3>
+                                    <p>
+                                        Analyze message text with the existing
+                                        email detection model.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="checklist-item">
+                                <div class="check-icon">↗</div>
+                                <div>
+                                    <h3>URL classification</h3>
+                                    <p>
+                                        Evaluate URL features with the trained
+                                        URL model.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="checklist-item">
+                                <div class="check-icon">▤</div>
+                                <div>
+                                    <h3>Document extraction</h3>
+                                    <p>
+                                        PDF and Word files need backend text
+                                        extraction before classification.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="checklist-item">
+                                <div class="check-icon">▧</div>
+                                <div>
+                                    <h3>Screenshot OCR</h3>
+                                    <p>
+                                        OCR is required to extract readable
+                                        email text from an image.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                </div>
+            </section>
+
+            <footer class="footer">
+                <div>
+                    <strong>MailGuard</strong>
+                    &nbsp;·&nbsp;
+                    Cybersecurity Threat Mitigation System
+                </div>
+                <div>Machine-learning assisted security analysis</div>
+            </footer>
+
+        </div>
+    </main>
+</div>
+
+<script>
+    const analysisType = document.getElementById("analysis_type");
+
+    const emailSection = document.getElementById("emailSection");
+    const urlSection = document.getElementById("urlSection");
+
+    const emailText = document.getElementById("email_text");
+    const urlText = document.getElementById("url_text");
+    const fileInput = document.getElementById("email_file");
+
+    const tabs = document.querySelectorAll(".input-tab");
+
+    const panels = {
+        text: document.getElementById("textPanel"),
+        pdf: document.getElementById("pdfPanel"),
+        word: document.getElementById("wordPanel"),
+        image: document.getElementById("imagePanel")
+    };
+
+    const dropzones = {
+        pdf: document.getElementById("dropzone"),
+        word: document.getElementById("wordDropzone"),
+        image: document.getElementById("imageDropzone")
+    };
+
+    const filePreview = document.getElementById("filePreview");
+    const fileName = document.getElementById("fileName");
+    const fileSize = document.getElementById("fileSize");
+    const fileBadge = document.getElementById("fileBadge");
+
+    const removeFile = document.getElementById("removeFile");
+    const characterCount = document.getElementById("characterCount");
+
+    const submitButton = document.getElementById("submitButton");
+    const submitText = document.getElementById("submitText");
+    const submitIcon = document.getElementById("submitIcon");
+
+    const breadcrumbTitle = document.getElementById("breadcrumbTitle");
+    const workspaceTitle = document.getElementById("workspaceTitle");
+    const workspaceDescription =
+        document.getElementById("workspaceDescription");
+
+    const uploadHint = document.getElementById("uploadHint");
+
+    let activeMode = "text";
+
+    const acceptedExtensions = {
+        pdf: ["pdf"],
+        word: ["doc", "docx"],
+        image: ["png", "jpg", "jpeg", "webp"]
+    };
+
+    function configureFilePicker() {
+        const acceptTypes = {
+            pdf: ".pdf",
+            word: ".doc,.docx",
+            image: ".png,.jpg,.jpeg,.webp"
+        };
+
+        fileInput.accept = acceptTypes[activeMode] || "";
+    }
+
+    function clearSelectedFile() {
+        fileInput.value = "";
+        filePreview.classList.remove("visible");
+        fileName.textContent = "";
+        fileSize.textContent = "";
+        fileBadge.textContent = "";
+    }
+
+    function updateAnalysisType() {
+        const isURL = analysisType.value === "url";
+
+        emailSection.style.display = isURL ? "none" : "block";
+        urlSection.style.display = isURL ? "block" : "none";
+
+        breadcrumbTitle.textContent =
+            isURL ? "URL Scanner" : "Email Scanner";
+
+        workspaceTitle.textContent =
+            isURL ? "URL Phishing Analysis" : "Email Threat Analysis";
+
+        workspaceDescription.textContent = isURL
+            ? "Enter a website URL to evaluate its structural features."
+            : "Select an input method and submit suspicious content for analysis.";
+
+        submitText.textContent = isURL
+            ? "Analyze URL"
+            : activeMode === "text"
+                ? "Analyze Email"
+                : "Analyze Uploaded File";
+
+        submitIcon.textContent = isURL ? "↗" : "⌕";
+
+        emailText.required = !isURL && activeMode === "text";
+        fileInput.required = !isURL && activeMode !== "text";
+        urlText.required = isURL;
+
+        configureFilePicker();
+    }
+
+    function setMode(mode) {
+        activeMode = mode;
+
+        tabs.forEach(function(tab) {
+            tab.classList.toggle("active", tab.dataset.mode === mode);
+        });
+
+        Object.keys(panels).forEach(function(key) {
+            panels[key].classList.toggle("active", key === mode);
+        });
+
+        uploadHint.style.display = mode === "text" ? "none" : "block";
+
+        // Do not accidentally submit a file selected for another format.
+        if (fileInput.files.length > 0) {
+            const extension = fileInput.files[0].name.split(".").pop().toLowerCase();
+            const allowed = acceptedExtensions[mode] || [];
+
+            if (!allowed.includes(extension)) {
+                clearSelectedFile();
+            }
+        }
+
+        updateAnalysisType();
+    }
+
+    tabs.forEach(function(tab) {
+        tab.addEventListener("click", function() {
+            setMode(tab.dataset.mode);
+        });
+    });
+
+    analysisType.addEventListener("change", updateAnalysisType);
+
+    // Sidebar navigation
+    const navDashboard = document.getElementById("navDashboard");
+    const navEmail = document.getElementById("navEmail");
+    const navURL = document.getElementById("navURL");
+    const navGuidelines = document.getElementById("navGuidelines");
+
+    function setActiveNavigation(button) {
+        document.querySelectorAll(".nav-item").forEach(function(item) {
+            item.classList.remove("active");
+        });
+        button.classList.add("active");
+    }
+
+    navDashboard.addEventListener("click", function() {
+        setActiveNavigation(navDashboard);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    navEmail.addEventListener("click", function() {
+        analysisType.value = "email";
+        setMode("text");
+        setActiveNavigation(navEmail);
+
+        document.getElementById("analyzerPanel").scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    });
+
+    navURL.addEventListener("click", function() {
+        analysisType.value = "url";
+        updateAnalysisType();
+        setActiveNavigation(navURL);
+
+        document.getElementById("analyzerPanel").scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    });
+
+    navGuidelines.addEventListener("click", function() {
+        setActiveNavigation(navGuidelines);
+
+        document.getElementById("guidelinesPanel").scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    });
+
+    // Character counter
+    function updateCharacterCount() {
+        characterCount.textContent =
+            emailText.value.length.toLocaleString() + " characters";
+    }
+
+    emailText.addEventListener("input", updateCharacterCount);
+
+    // File size formatting
+    function formatFileSize(bytes) {
+        if (bytes < 1024) {
+            return bytes + " B";
+        }
+
+        if (bytes < 1024 * 1024) {
+            return (bytes / 1024).toFixed(1) + " KB";
+        }
+
+        return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    // Validate and display selected file
+    function showFile(file) {
+        if (!file) {
+            clearSelectedFile();
+            return true;
+        }
+
+        const extension = file.name.split(".").pop().toLowerCase();
+        const allowed = acceptedExtensions[activeMode] || [];
+
+        if (!allowed.includes(extension)) {
+            alert("Please select a file compatible with the selected input method.");
+            clearSelectedFile();
+            return false;
+        }
+
+        if (file.size === 0) {
+            alert("The selected file is empty.");
+            clearSelectedFile();
+            return false;
+        }
+
+        if (file.size > 10 * 1024 * 1024) {
+            alert("Maximum file size is 10 MB.");
+            clearSelectedFile();
+            return false;
+        }
+
+        const labels = {
+            pdf: "PDF",
+            doc: "DOC",
+            docx: "DOCX",
+            png: "IMG",
+            jpg: "IMG",
+            jpeg: "IMG",
+            webp: "IMG"
+        };
+
+        fileName.textContent = file.name;
+        fileSize.textContent = formatFileSize(file.size);
+        fileBadge.textContent = labels[extension] || "FILE";
+
+        filePreview.classList.add("visible");
+        return true;
+    }
+
+    fileInput.addEventListener("change", function() {
+        const file = fileInput.files[0];
+
+        if (file) {
+            showFile(file);
+        }
+    });
+
+    removeFile.addEventListener("click", function() {
+        clearSelectedFile();
+    });
+
+    // Drag and drop
+    Object.keys(dropzones).forEach(function(mode) {
+        const zone = dropzones[mode];
+
+        ["dragenter", "dragover"].forEach(function(eventName) {
+            zone.addEventListener(eventName, function(event) {
+                event.preventDefault();
+                zone.classList.add("dragover");
+            });
+        });
+
+        ["dragleave", "drop"].forEach(function(eventName) {
+            zone.addEventListener(eventName, function(event) {
+                event.preventDefault();
+                zone.classList.remove("dragover");
+            });
+        });
+
+        zone.addEventListener("drop", function(event) {
+            if (activeMode !== mode) {
+                return;
+            }
+
+            const file = event.dataTransfer.files[0];
+
+            if (!file) {
+                return;
+            }
+
+            try {
+                const transfer = new DataTransfer();
+                transfer.items.add(file);
+                fileInput.files = transfer.files;
+                showFile(file);
+            } catch (error) {
+                alert("Please use the file picker to select your file.");
+            }
+        });
+    });
+
+    // Validate form before submission
+    document.getElementById("analysisForm").addEventListener(
+        "submit",
+        function(event) {
+            if (analysisType.value === "url") {
+                const value = urlText.value.trim();
+
+                if (!value) {
+                    event.preventDefault();
+                    alert("Please enter a website URL.");
+                    urlText.focus();
+                    return;
+                }
+
+                if (!/^https?:\/\//i.test(value)) {
+                    event.preventDefault();
+                    alert("Please enter a URL starting with http:// or https://.");
+                    urlText.focus();
+                    return;
+                }
+
+            } else if (activeMode === "text") {
+                if (!emailText.value.trim()) {
+                    event.preventDefault();
+                    alert("Please paste an email message.");
+                    emailText.focus();
+                    return;
+                }
+
+            } else {
+                if (!fileInput.files.length) {
+                    event.preventDefault();
+                    alert("Please select a file to analyze.");
+                    return;
+                }
+
+                if (!showFile(fileInput.files[0])) {
+                    event.preventDefault();
+                    return;
+                }
+            }
+
+            submitButton.disabled = true;
+            submitText.textContent = "Analyzing...";
+            submitIcon.textContent = "◌";
+        }
+    );
+
+    // Animate result probability bar
+    const progress = document.getElementById("resultProgress");
+
+    if (progress) {
+        let probability = parseFloat(progress.dataset.probability);
+
+        if (!Number.isFinite(probability)) {
+            probability = 0;
+        }
+
+        probability = Math.max(0, Math.min(100, probability));
+
+        requestAnimationFrame(function() {
+            progress.style.width = probability + "%";
+        });
+    }
+
+    // Restore interface
+    updateAnalysisType();
+    updateCharacterCount();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MailGuard</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+    <main class="container">
+        <div class="brand">
+            <div class="logo">M</div>
+
+            <div>
+                <h1>MailGuard</h1>
+                <p>Gmail Threat Protection</p>
+            </div>
+        </div>
+
+        <div class="status-card">
+            <span class="status-dot"></span>
+
+            <div>
+                <strong id="status-title">Checking backend...</strong>
+                <p id="status-description">
+                    Connecting to your local ML models.
+                </p>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <h2>How to scan</h2>
+
+            <ol>
+                <li>Open Gmail.</li>
+                <li>Open the email you want to inspect.</li>
+                <li>Click Scan with MailGuard.</li>
+                <li>Review the security report.</li>
+            </ol>
+        </div>
+
+        <button id="check-button">Check Backend</button>
+
+        <footer>
+            Powered by your local machine-learning models
+        </footer>
+    </main>
+
+    <script src="popup.js"></script>
+</body>
+</html>
